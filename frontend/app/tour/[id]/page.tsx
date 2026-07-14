@@ -28,7 +28,7 @@ export default function TourPage({ params }: { params: Promise<{ id: string }> }
   }, [id]);
 
   const splatUrl = property?.splat_url
-    || 'https://huggingface.co/cakewalk/splat-data/resolve/main/nike.splat';
+    || 'https://superspl.at/s?id=20f257fe';
 
   return (
     <div style={{ width: '100vw', height: '100vh', background: '#0a0a0f', display: 'flex', flexDirection: 'column' }}>

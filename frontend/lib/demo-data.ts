@@ -37,7 +37,7 @@ export const DEMO_PROPERTIES: Property[] = [
     agent_name: 'Alexandra Chen',
     agent_email: 'alex.chen@gaussrealty.com',
     tour_status: 'ready',
-    splat_url: 'https://huggingface.co/cakewalk/splat-data/resolve/main/nike.splat',
+    splat_url: 'https://superspl.at/s?id=20f257fe',
   },
   {
     id: 'demo-2',
@@ -54,7 +54,7 @@ export const DEMO_PROPERTIES: Property[] = [
     agent_name: 'Marco Williams',
     agent_email: 'marco.w@gaussrealty.com',
     tour_status: 'ready',
-    splat_url: 'https://huggingface.co/cakewalk/splat-data/resolve/main/nike.splat',
+    splat_url: 'https://superspl.at/s?id=20f257fe',
   },
   {
     id: 'demo-3',
@@ -86,7 +86,7 @@ export const DEMO_PROPERTIES: Property[] = [
     agent_name: 'James Rivera',
     agent_email: 'james.r@gaussrealty.com',
     tour_status: 'ready',
-    splat_url: 'https://huggingface.co/cakewalk/splat-data/resolve/main/nike.splat',
+    splat_url: 'https://superspl.at/s?id=20f257fe',
   },
   {
     id: 'demo-5',
@@ -118,7 +118,7 @@ export const DEMO_PROPERTIES: Property[] = [
     agent_name: 'David Park',
     agent_email: 'david.p@gaussrealty.com',
     tour_status: 'ready',
-    splat_url: 'https://huggingface.co/cakewalk/splat-data/resolve/main/nike.splat',
+    splat_url: 'https://superspl.at/s?id=20f257fe',
   },
 ];
 

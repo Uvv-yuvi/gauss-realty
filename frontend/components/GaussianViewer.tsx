@@ -8,27 +8,22 @@ interface GaussianViewerProps {
 }
 
 /**
- * GaussianViewer — powered by the PlayCanvas SuperSplat Viewer.
+ * GaussianViewer — embeds a superspl.at hosted Gaussian Splatting scene.
  *
- * The SuperSplat viewer is the official PlayCanvas Gaussian Splatting viewer.
- * We embed it in a sandboxed <iframe> and pass the splat URL via the `content`
- * query-parameter.  Using `noui=1` hides the SuperSplat chrome so our own HUD
- * remains the primary UI.
+ * The splatUrl should be a full superspl.at viewer URL:
+ *   https://superspl.at/s?id=<scene-id>
  *
- * Supported file formats: .splat · .ply · .compressed.ply · .sog
+ * This is embedded directly as an iframe — superspl.at scenes are fully
+ * self-contained and include the PlayCanvas engine + interactive viewer UI.
  */
 export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianViewerProps) {
   const [loading, setLoading] = useState(true);
-  const [error,   setError]   = useState<string | null>(null);
   const [hint,    setHint]    = useState(true);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Build the SuperSplat viewer URL
-  const viewerSrc = `https://playcanvas.github.io/supersplat-viewer/?content=${encodeURIComponent(splatUrl)}&noui=1`;
-
-  // Dismiss the hint on first interaction inside the iframe container
+  // Dismiss hint on first interaction
   useEffect(() => {
-    const el = iframeRef.current?.parentElement;
+    const el = containerRef.current;
     if (!el) return;
     const dismiss = () => setHint(false);
     el.addEventListener('mousedown', dismiss, { once: true });
@@ -43,6 +38,7 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
 
   return (
     <div
+      ref={containerRef}
       style={{
         position: 'relative',
         width: '100%',
@@ -51,12 +47,12 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
         overflow: 'hidden',
       }}
     >
-      {/* ── PlayCanvas SuperSplat Viewer iframe ────────────────────────────── */}
+      {/* ── SuperSplat Viewer iframe ──────────────────────────────────────── */}
       <iframe
-        ref={iframeRef}
-        src={viewerSrc}
+        id="viewer"
+        src={splatUrl}
         title={`3D Tour — ${propertyTitle ?? 'Virtual Tour'}`}
-        allow="xr-spatial-tracking; fullscreen"
+        allow="fullscreen; xr-spatial-tracking"
         allowFullScreen
         style={{
           display: 'block',
@@ -67,13 +63,8 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
           transition: 'opacity 0.6s ease',
         }}
         onLoad={() => {
-          // Give the PlayCanvas engine a moment to actually start rendering
-          // before we fade away the loading overlay.
-          setTimeout(() => setLoading(false), 1800);
-        }}
-        onError={() => {
-          setError('Could not load the PlayCanvas viewer. Check your internet connection.');
-          setLoading(false);
+          // Short grace period to let the PlayCanvas scene begin rendering
+          setTimeout(() => setLoading(false), 1500);
         }}
       />
 
@@ -93,7 +84,7 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
             pointerEvents: 'none',
           }}
         >
-          {/* PlayCanvas-branded spinner */}
+          {/* Dual-ring spinner */}
           <div style={{ position: 'relative', width: 72, height: 72 }}>
             <div style={{
               position: 'absolute', inset: 0,
@@ -103,28 +94,25 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
               animation: 'pc-spin 0.9s linear infinite',
             }} />
             <div style={{
-              position: 'absolute', inset: 8,
+              position: 'absolute', inset: 10,
               border: '2px solid rgba(196,113,237,0.15)',
               borderTop: '2px solid #c471ed',
               borderRadius: '50%',
               animation: 'pc-spin 1.4s linear infinite reverse',
             }} />
-            {/* PlayCanvas triangle logo mark */}
             <div style={{
               position: 'absolute', inset: 0,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '1.4rem',
-            }}>
-              ▶
-            </div>
+              fontSize: '1.4rem', color: 'rgba(255,255,255,0.6)',
+            }}>▶</div>
           </div>
 
           <div style={{ textAlign: 'center' }}>
             <p style={{ fontWeight: 700, fontSize: '1.05rem', marginBottom: '0.35rem', letterSpacing: '-0.01em' }}>
-              Initialising PlayCanvas Viewer
+              Loading 3D Scene
             </p>
             <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.38)', letterSpacing: '0.02em' }}>
-              {propertyTitle ?? 'Virtual Tour'} &nbsp;·&nbsp; Gaussian Splatting
+              {propertyTitle ?? 'Virtual Tour'} &nbsp;·&nbsp; PlayCanvas SuperSplat
             </p>
           </div>
 
@@ -142,7 +130,6 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
             }} />
           </div>
 
-          {/* Powered-by badge */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: '0.45rem',
             fontSize: '0.7rem', color: 'rgba(255,255,255,0.25)',
@@ -150,7 +137,7 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
             borderRadius: 8, padding: '0.35rem 0.75rem',
           }}>
             <span style={{ fontSize: '0.85rem' }}>▶</span>
-            Powered by PlayCanvas Engine
+            Powered by PlayCanvas SuperSplat
           </div>
 
           <style>{`
@@ -165,22 +152,21 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
 
       {/* ── Controls hint ──────────────────────────────────────────────────── */}
       {!loading && hint && (
-        <div
-          style={{
-            position: 'absolute', bottom: 24, left: '50%',
-            transform: 'translateX(-50%)',
-            background: 'rgba(0,0,0,0.55)',
-            border: '1px solid rgba(255,255,255,0.09)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
-            borderRadius: 12,
-            padding: '0.65rem 1.4rem',
-            fontSize: '0.78rem', color: 'rgba(255,255,255,0.65)',
-            display: 'flex', gap: '1.6rem',
-            pointerEvents: 'none', whiteSpace: 'nowrap',
-            animation: 'pc-fadeup 0.5s ease both',
-          }}
-        >
+        <div style={{
+          position: 'absolute', bottom: 24, left: '50%',
+          transform: 'translateX(-50%)',
+          background: 'rgba(0,0,0,0.55)',
+          border: '1px solid rgba(255,255,255,0.09)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderRadius: 12,
+          padding: '0.65rem 1.4rem',
+          fontSize: '0.78rem', color: 'rgba(255,255,255,0.65)',
+          display: 'flex', gap: '1.6rem',
+          pointerEvents: 'none', whiteSpace: 'nowrap',
+          animation: 'pc-fadeup 0.5s ease both',
+          zIndex: 5,
+        }}>
           <span>🖱 Drag to orbit</span>
           <span>⚙️ Scroll to zoom</span>
           <span>📱 Pinch on mobile</span>
@@ -190,25 +176,6 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
               to   { opacity: 1; transform: translate(-50%, 0); }
             }
           `}</style>
-        </div>
-      )}
-
-      {/* ── Error toast ────────────────────────────────────────────────────── */}
-      {error && !loading && (
-        <div
-          style={{
-            position: 'absolute', top: 16, left: '50%',
-            transform: 'translateX(-50%)',
-            background: 'rgba(255,100,80,0.12)',
-            border: '1px solid rgba(255,100,80,0.3)',
-            borderRadius: 10, padding: '0.75rem 1.25rem',
-            fontSize: '0.8rem', color: '#ff9b80',
-            backdropFilter: 'blur(12px)',
-            maxWidth: '80%', textAlign: 'center',
-            zIndex: 20,
-          }}
-        >
-          ⚠️ {error}
         </div>
       )}
     </div>
