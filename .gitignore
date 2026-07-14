@@ -1,0 +1,21 @@
+# ── Dependencies ─────────────────────────────────────────────────────────────
+node_modules/
+
+# ── Environment / secrets ─────────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Next.js build output ──────────────────────────────────────────────────────
+frontend/.next/
+frontend/out/
+
+# ── Uploaded splat files (runtime data, not source) ───────────────────────────
+backend/uploads/
+
+# ── OS / editor noise ─────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
