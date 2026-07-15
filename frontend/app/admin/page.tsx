@@ -10,10 +10,12 @@ export default function AdminPage() {
     title: '', description: '', address: '', city: '', state: '',
     price: '', bedrooms: '', bathrooms: '', area_sqft: '', thumbnail_url: '', agent_name: '', agent_email: '',
   });
-  const [propertyId,   setPropertyId]   = useState<string | null>(null);
-  const [splatFile,    setSplatFile]    = useState<File | null>(null);
-  const [uploadPct,    setUploadPct]    = useState(0);
-  const [submitting,   setSubmitting]   = useState(false);
+  const [propertyId,    setPropertyId]    = useState<string | null>(null);
+  const [splatFile,     setSplatFile]     = useState<File | null>(null);
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [thumbMode,     setThumbMode]     = useState<'upload' | 'url'>('upload');
+  const [uploadPct,     setUploadPct]     = useState(0);
+  const [submitting,    setSubmitting]    = useState(false);
   const [success,      setSuccess]      = useState(false);
   const [error,        setError]        = useState<string | null>(null);
 
@@ -21,12 +23,26 @@ export default function AdminPage() {
 
   const handlePropertySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (thumbMode === 'upload' && !thumbnailFile && !property.thumbnail_url) {
+      setError('Please upload a thumbnail image or switch to "Paste URL" mode.');
+      return;
+    }
     setSubmitting(true); setError(null);
     try {
+      let finalThumbUrl = property.thumbnail_url;
+      if (thumbMode === 'upload' && thumbnailFile) {
+        const formData = new FormData();
+        formData.append('imageFile', thumbnailFile);
+        const imgRes = await fetch(`${API}/upload/image`, { method: 'POST', body: formData });
+        if (!imgRes.ok) throw new Error(await imgRes.text() || 'Image upload failed');
+        const imgData = await imgRes.json();
+        finalThumbUrl = imgData.url;
+      }
+
       const res = await fetch(`${API}/properties`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...property, price: parseFloat(property.price), bedrooms: parseInt(property.bedrooms), bathrooms: parseFloat(property.bathrooms), area_sqft: parseInt(property.area_sqft) }),
+        body: JSON.stringify({ ...property, thumbnail_url: finalThumbUrl, price: parseFloat(property.price), bedrooms: parseInt(property.bedrooms), bathrooms: parseFloat(property.bathrooms), area_sqft: parseInt(property.area_sqft) }),
       });
       if (!res.ok) throw new Error(await res.text());
       const data = await res.json();
@@ -146,7 +162,92 @@ export default function AdminPage() {
                 {field('bathrooms',  'Bathrooms',   'number', '2.5')}
                 {field('area_sqft',  'Area (sqft)', 'number', '2500')}
               </div>
-              {field('thumbnail_url', 'Thumbnail Image URL', 'url', 'https://...')}
+
+              {/* Thumbnail Image Picker (Upload vs URL) */}
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                  <label className="form-label" style={{ marginBottom: 0 }}>Property Thumbnail</label>
+                  <div style={{ display: 'flex', gap: '0.5rem', background: 'rgba(255,255,255,0.05)', padding: '2px', borderRadius: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => setThumbMode('upload')}
+                      style={{
+                        padding: '4px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, border: 'none', cursor: 'pointer',
+                        background: thumbMode === 'upload' ? '#6c63ff' : 'transparent',
+                        color: thumbMode === 'upload' ? '#fff' : 'rgba(255,255,255,0.5)',
+                        transition: 'all 0.2s',
+                      }}
+                    >
+                      📁 Upload File
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setThumbMode('url')}
+                      style={{
+                        padding: '4px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, border: 'none', cursor: 'pointer',
+                        background: thumbMode === 'url' ? '#6c63ff' : 'transparent',
+                        color: thumbMode === 'url' ? '#fff' : 'rgba(255,255,255,0.5)',
+                        transition: 'all 0.2s',
+                      }}
+                    >
+                      🔗 Paste URL
+                    </button>
+                  </div>
+                </div>
+
+                {thumbMode === 'upload' ? (
+                  <div
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setThumbnailFile(f); }}
+                    onClick={() => document.getElementById('thumb-input')?.click()}
+                    style={{
+                      border: `2px dashed ${thumbnailFile ? '#6c63ff' : 'rgba(255,255,255,0.15)'}`,
+                      borderRadius: '0.75rem', padding: '1.25rem', textAlign: 'center',
+                      background: thumbnailFile ? 'rgba(108,99,255,0.08)' : 'rgba(255,255,255,0.02)',
+                      cursor: 'pointer', transition: 'all 0.2s',
+                    }}
+                  >
+                    <input
+                      id="thumb-input"
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => { const f = e.target.files?.[0]; if (f) setThumbnailFile(f); }}
+                    />
+                    {thumbnailFile ? (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', justifyContent: 'center' }}>
+                        <img
+                          src={URL.createObjectURL(thumbnailFile)}
+                          alt="preview"
+                          style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, border: '1px solid rgba(255,255,255,0.2)' }}
+                        />
+                        <div style={{ textAlign: 'left' }}>
+                          <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#fff' }}>{thumbnailFile.name}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)' }}>
+                            {(thumbnailFile.size / 1024).toFixed(1)} KB · Click to replace
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={{ padding: '0.5rem 0' }}>
+                        <div style={{ fontSize: '1.5rem', marginBottom: '0.35rem' }}>🖼️</div>
+                        <div style={{ fontWeight: 600, fontSize: '0.875rem', color: '#fff' }}>Click or drag & drop thumbnail image</div>
+                        <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', marginTop: '0.2rem' }}>Supports JPG, PNG, WEBP, GIF (Max 20 MB)</div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <input
+                    id="field-thumbnail_url"
+                    type="url"
+                    placeholder="https://images.unsplash.com/photo-..."
+                    value={property.thumbnail_url}
+                    onChange={(e) => setProperty((p) => ({ ...p, thumbnail_url: e.target.value }))}
+                    className="form-input"
+                    required={thumbMode === 'url'}
+                  />
+                )}
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 {field('agent_name',  'Agent Name',  'text', 'Your Name')}
                 {field('agent_email', 'Agent Email', 'email', 'agent@example.com')}

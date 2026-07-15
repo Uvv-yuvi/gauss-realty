@@ -11,6 +11,7 @@ const router = express.Router();
 const USE_S3 = !!(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_BUCKET_NAME);
 
 let upload;
+let imageUpload;
 
 if (USE_S3) {
   const { S3Client }  = require('@aws-sdk/client-s3');
@@ -39,6 +40,21 @@ if (USE_S3) {
     },
   });
 
+  imageUpload = multer({
+    storage: multerS3({
+      s3,
+      bucket: process.env.AWS_BUCKET_NAME,
+      contentType: multerS3.AUTO_CONTENT_TYPE,
+      key: (req, file, cb) => cb(null, `thumbnails/${uuidv4()}-${file.originalname}`),
+    }),
+    limits: { fileSize: 20 * 1024 * 1024 }, // 20 MB
+    fileFilter: (req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      if (['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'].includes(ext)) return cb(null, true);
+      cb(new Error('Only image files (.jpg, .png, .webp, etc.) are allowed'));
+    },
+  });
+
   console.log('📦 Storage: AWS S3 (', process.env.AWS_BUCKET_NAME, ')');
 } else {
   // Local storage fallback
@@ -55,6 +71,19 @@ if (USE_S3) {
       const ext = path.extname(file.originalname).toLowerCase();
       if (['.splat', '.ply', '.compressed'].includes(ext)) return cb(null, true);
       cb(new Error('Only .splat / .ply files allowed'));
+    },
+  });
+
+  imageUpload = multer({
+    storage: multer.diskStorage({
+      destination: (req, file, cb) => cb(null, uploadDir),
+      filename: (req, file, cb) => cb(null, `thumb-${uuidv4()}${path.extname(file.originalname)}`),
+    }),
+    limits: { fileSize: 20 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      if (['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg'].includes(ext)) return cb(null, true);
+      cb(new Error('Only image files (.jpg, .png, .webp, etc.) are allowed'));
     },
   });
 
@@ -86,6 +115,28 @@ router.post('/', upload.single('splatFile'), async (req, res, next) => {
     res.status(201).json({
       message: 'Upload successful',
       tour: rows[0],
+      storage: USE_S3 ? 's3' : 'local',
+    });
+  } catch (err) { next(err); }
+});
+
+// POST /api/upload/image — upload a property thumbnail or image
+router.post('/image', imageUpload.single('imageFile'), async (req, res, next) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No image file provided' });
+
+    const imageUrl = USE_S3
+      ? req.file.location
+      : `${process.env.BACKEND_URL || 'http://localhost:4000'}/uploads/${req.file.filename}`;
+
+    const propertyId = req.body.property_id;
+    if (propertyId) {
+      await pool.query('UPDATE properties SET thumbnail_url = $1, updated_at = NOW() WHERE id = $2', [imageUrl, propertyId]);
+    }
+
+    res.status(201).json({
+      message: 'Image upload successful',
+      url: imageUrl,
       storage: USE_S3 ? 's3' : 'local',
     });
   } catch (err) { next(err); }
