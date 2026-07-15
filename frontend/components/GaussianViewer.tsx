@@ -16,7 +16,28 @@ interface GaussianViewerProps {
  * This is embedded directly as an iframe — superspl.at scenes are fully
  * self-contained and include the PlayCanvas engine + interactive viewer UI.
  */
+/**
+ * Resolves the correct iframe src depending on the splatUrl type:
+ *
+ *  superspl.at scene  →  use directly as iframe src
+ *    e.g. https://superspl.at/s?id=20f257fe
+ *
+ *  raw .ply / .splat  →  wrap in PlayCanvas SuperSplat viewer
+ *    e.g. http://localhost:4000/uploads/abc.ply
+ *    becomes: https://playcanvas.github.io/supersplat-viewer/?content=<encoded>&noui=1
+ */
+function resolveViewerUrl(splatUrl: string): string {
+  // Already a hosted viewer scene — use as-is
+  if (splatUrl.includes('superspl.at') || splatUrl.includes('playcanvas.github.io')) {
+    return splatUrl;
+  }
+  // Raw file (.ply, .splat, .compressed) — wrap in PlayCanvas viewer
+  return `https://playcanvas.github.io/supersplat-viewer/?content=${encodeURIComponent(splatUrl)}&noui=1`;
+}
+
 export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianViewerProps) {
+  const viewerUrl = resolveViewerUrl(splatUrl);
+
   const [loading, setLoading] = useState(true);
   const [hint,    setHint]    = useState(true);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -50,7 +71,7 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
       {/* ── SuperSplat Viewer iframe ──────────────────────────────────────── */}
       <iframe
         id="viewer"
-        src={splatUrl}
+        src={viewerUrl}
         title={`3D Tour — ${propertyTitle ?? 'Virtual Tour'}`}
         allow="fullscreen; xr-spatial-tracking"
         allowFullScreen

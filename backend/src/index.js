@@ -23,9 +23,18 @@ app.use(cors({
 app.use(express.json());
 app.use(morgan('dev'));
 
-// Serve locally uploaded splat files
+// Serve locally uploaded splat / image files
+// Open CORS is required here so the PlayCanvas SuperSplat viewer
+// (hosted on playcanvas.github.io) can fetch .ply files cross-origin.
 const uploadDir = path.join(__dirname, '../uploads');
-app.use('/uploads', express.static(uploadDir));
+app.use('/uploads', (req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Range');
+  res.setHeader('Access-Control-Expose-Headers', 'Content-Length, Content-Range');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+}, express.static(uploadDir));
 
 // Health check
 app.get('/api/health', (req, res) => {

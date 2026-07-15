@@ -59,8 +59,8 @@ VALUES
   'David Park', 'david.p@gaussrealty.com'
 );
 
--- Link the first property to the public demo splat file
+-- Link the first property to the SuperSplat hosted viewer scene
 INSERT INTO virtual_tours (property_id, splat_url, status)
-SELECT id, 'https://huggingface.co/datasets/dylanebert/3dgs/resolve/main/nike.splat', 'ready'
+SELECT id, 'https://superspl.at/s?id=20f257fe', 'ready'
 FROM properties
 WHERE title = 'Skyline Penthouse';
