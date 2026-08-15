@@ -5,97 +5,106 @@ import { Property } from '@/lib/demo-data';
 
 export type { Property };
 
-export default function PropertyCard({ property }: { property: Property }) {
+function ArrowIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M2 8h11M9 3.5 13.5 8 9 12.5" />
+    </svg>
+  );
+}
+
+export default function PropertyCard({ property, index, featured }: {
+  property: Property;
+  index?: number;
+  featured?: boolean;
+}) {
   const hasTour = property.tour_status === 'ready';
+  const specs = [
+    `${property.bedrooms} bed${property.bedrooms === 1 ? '' : 's'}`,
+    `${property.bathrooms} bath${property.bathrooms === 1 ? '' : 's'}`,
+    `${Number(property.area_sqft).toLocaleString()} ft²`,
+  ].join('   ·   ');
 
   return (
-    <div className="glass-card property-card" style={{
-      borderRadius: '1.25rem',
-      overflow: 'hidden',
-      cursor: 'pointer',
-    }}>
-      {/* Image */}
-      <div style={{ position: 'relative', height: 220, overflow: 'hidden' }}>
+    <Link
+      href={`/property/${property.id}`}
+      className={`folio${featured ? ' folio-featured' : ''}`}
+      style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+    >
+      {/* Photo */}
+      <div style={{
+        position: 'relative',
+        overflow: 'hidden',
+        background: 'var(--paper-deep)',
+        aspectRatio: featured ? undefined : '4/3',
+      }} className={featured ? 'folio-media' : undefined}>
         <img
           src={property.thumbnail_url || 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80'}
           alt={property.title}
-          className="card-img-zoom"
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          className="folio-img"
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
         />
-
-        {/* Overlay gradient */}
         <div style={{
-          position: 'absolute', inset: 0,
-          background: 'linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%)',
-        }} />
-
-        {/* Tour badge */}
-        {hasTour && (
-          <div style={{
-            position: 'absolute', top: 14, right: 14,
-            background: 'linear-gradient(135deg, #6c63ff, #c471ed)',
-            borderRadius: 8, padding: '0.35rem 0.75rem',
-            fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.08em',
-            textTransform: 'uppercase', color: 'white',
-            display: 'flex', alignItems: 'center', gap: '0.35rem',
-            boxShadow: '0 4px 20px rgba(108,99,255,0.4)',
-          }}>
-            <span style={{ fontSize: '0.8rem' }}>●</span> 3D Tour
-          </div>
-        )}
-
-        {/* Price on image */}
-        <div style={{
-          position: 'absolute', bottom: 14, left: 14,
-          fontSize: '1.3rem', fontWeight: 800, color: 'white',
-          textShadow: '0 2px 8px rgba(0,0,0,0.5)',
+          position: 'absolute', top: 12, left: 12,
+          fontFamily: 'var(--serif)', fontSize: '0.75rem', fontWeight: 600,
+          color: 'var(--paper)',
+          background: 'rgba(28,26,23,0.75)',
+          padding: '0.25rem 0.6rem',
+          letterSpacing: '0.08em',
         }}>
-          ${Number(property.price).toLocaleString()}
+          {index !== undefined ? `No. ${String(index + 1).padStart(2, '0')}` : ''}
         </div>
+        {hasTour && (
+          <span className="tag tour" style={{
+            position: 'absolute', top: 12, right: 12,
+            background: 'rgba(247,244,238,0.92)',
+            fontSize: '0.6rem',
+          }}>
+            <span className="dot" /> 3D tour
+          </span>
+        )}
       </div>
 
       {/* Body */}
-      <div style={{ padding: '1.25rem 1.5rem 1.5rem' }}>
-        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '0.35rem', lineHeight: 1.3 }}>
+      <div className={featured ? 'folio-body' : undefined} style={{ paddingTop: featured ? 0 : '1rem' }}>
+        <div style={{
+          fontFamily: 'var(--serif)',
+          fontSize: featured ? '1.75rem' : '1.3rem',
+          fontWeight: 600,
+          lineHeight: 1.25,
+          letterSpacing: '-0.01em',
+          marginBottom: '0.35rem',
+        }}>
           {property.title}
-        </h3>
-        <p style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.5)', marginBottom: '1rem' }}>
-          📍 {property.city}, {property.state}
-        </p>
-
-        {/* Stats row */}
-        <div style={{ display: 'flex', gap: '1.25rem', marginBottom: '1.25rem' }}>
-          {[
-            { icon: '🛏', val: `${property.bedrooms} bd` },
-            { icon: '🚿', val: `${property.bathrooms} ba` },
-            { icon: '📐', val: `${Number(property.area_sqft).toLocaleString()} ft²` },
-          ].map((s) => (
-            <span key={s.val} className="stat-badge">
-              <span>{s.icon}</span>
-              <span style={{ color: 'rgba(255,255,255,0.75)', fontWeight: 500 }}>{s.val}</span>
-            </span>
-          ))}
+        </div>
+        <div style={{ fontSize: '0.82rem', color: 'var(--ink-faint)', marginBottom: '0.9rem' }}>
+          {property.city}, {property.state}
         </div>
 
-        {/* Actions */}
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
-          <Link href={`/property/${property.id}`} className="btn-ghost" style={{
-            flex: 1, textAlign: 'center', textDecoration: 'none', fontSize: '0.85rem',
-          }}>Details</Link>
+        <div style={{
+          fontSize: '0.78rem', color: 'var(--ink-soft)',
+          fontVariantNumeric: 'tabular-nums',
+          padding: '0.8rem 0',
+          borderTop: '1px solid var(--rule)',
+          borderBottom: '1px solid var(--rule)',
+          marginBottom: '0.9rem',
+        }}>
+          {specs}
+        </div>
 
-          {hasTour ? (
-            <Link href={`/tour/${property.id}`} className="btn-primary" style={{
-              flex: 1, textAlign: 'center', textDecoration: 'none', fontSize: '0.85rem',
-            }}>
-              <span>▶ Virtual Tour</span>
-            </Link>
-          ) : (
-            <button className="btn-ghost" disabled style={{
-              flex: 1, fontSize: '0.85rem', opacity: 0.4, cursor: 'not-allowed',
-            }}>No Tour Yet</button>
-          )}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+          <span style={{
+            fontFamily: 'var(--serif)',
+            fontSize: featured ? '1.5rem' : '1.2rem',
+            fontWeight: 600,
+          }}>
+            ${Number(property.price).toLocaleString()}
+          </span>
+          <span className="link-arrow" style={{ fontSize: '0.75rem', flexShrink: 0 }}>
+            {hasTour ? 'Walk the 3D tour' : 'View the listing'} <ArrowIcon />
+          </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

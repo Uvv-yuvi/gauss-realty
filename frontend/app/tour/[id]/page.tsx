@@ -11,59 +11,74 @@ export default function TourPage({ params }: { params: Promise<{ id: string }> }
   // Next.js 15+ requires params to be unwrapped with `use()`
   const { id } = use(params);
 
-  const [property, setProperty] = useState<{ title: string; splat_url?: string } | null>(null);
-  const [loading,  setLoading]  = useState(true);
+  // Demo tours resolve synchronously — initialise state directly instead of
+  // setting it inside an effect.
+  const demo = DEMO_TOURS[id];
+  const [property, setProperty] = useState<{ title: string; splat_url?: string } | null>(
+    demo ? { title: demo.title, splat_url: demo.splatUrl } : null
+  );
+  const [loading,  setLoading]  = useState(!demo);
 
   useEffect(() => {
-    const demo = DEMO_TOURS[id];
-    if (demo) {
-      setProperty({ title: demo.title, splat_url: demo.splatUrl });
-      setLoading(false);
-      return;
-    }
+    if (demo) return;
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/properties/${id}`)
       .then((r) => r.json())
       .then((data) => { setProperty(data); setLoading(false); })
       .catch(() => { setLoading(false); });
-  }, [id]);
+  }, [id, demo]);
 
   const splatUrl = property?.splat_url
     || 'https://superspl.at/s?id=20f257fe';
 
   return (
-    <div style={{ width: '100vw', height: '100vh', background: '#0a0a0f', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ width: '100vw', height: '100vh', background: '#121110', display: 'flex', flexDirection: 'column' }}>
 
-      {/* ── Top HUD ─────────────────────────────────────────────────────── */}
+      {/* ── Top bar ─────────────────────────────────────────────────────── */}
       <div style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
         height: 60,
-        background: 'rgba(10,10,15,0.85)',
-        backdropFilter: 'blur(24px)',
-        borderBottom: '1px solid rgba(255,255,255,0.07)',
+        background: 'rgba(18,17,16,0.9)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        borderBottom: '1px solid rgba(255,255,255,0.09)',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         padding: '0 1.5rem', gap: '1rem',
       }}>
         <Link href={`/property/${id}`} style={{
-          display: 'flex', alignItems: 'center', gap: '0.5rem',
-          color: 'rgba(255,255,255,0.65)', textDecoration: 'none',
-          fontSize: '0.875rem', fontWeight: 500,
-        }}>← Exit Tour</Link>
+          display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
+          color: 'rgba(255,255,255,0.6)', textDecoration: 'none',
+          fontSize: '0.75rem', fontWeight: 650, letterSpacing: '0.1em', textTransform: 'uppercase',
+          borderBottom: '1px solid rgba(255,255,255,0.2)', paddingBottom: '0.15rem',
+          transition: 'color 0.15s, border-color 0.15s',
+        }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = '#fff'; e.currentTarget.style.borderColor = '#fff'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = 'rgba(255,255,255,0.6)'; e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'; }}
+        >← Exit tour</Link>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <div style={{
-            width: 8, height: 8, borderRadius: '50%',
-            background: '#22c55e', boxShadow: '0 0 8px #22c55e',
-            animation: 'pulse 2s ease infinite',
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', minWidth: 0 }}>
+          <span style={{
+            width: 7, height: 7, borderRadius: '50%', flexShrink: 0,
+            background: '#b4502e',
+            boxShadow: '0 0 10px rgba(180,80,46,0.8)',
+            animation: 'gauss-pulse 2.2s ease infinite',
           }} />
-          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>
-            {property?.title || 'Virtual Tour'} · Live 3D
+          <span className="serif" style={{
+            color: 'rgba(255,255,255,0.92)', fontWeight: 500, fontSize: '1rem',
+            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+          }}>
+            {property?.title || 'Virtual tour'}
+          </span>
+          <span style={{ fontSize: '0.68rem', color: 'rgba(255,255,255,0.35)', letterSpacing: '0.12em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+            live scan
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span className="tag" style={{ fontSize: '0.65rem' }}>▶ PlayCanvas</span>
-          <span className="tag" style={{ fontSize: '0.65rem' }}>SuperSplat</span>
-        </div>
+        <span style={{
+          fontSize: '0.64rem', color: 'rgba(255,255,255,0.4)',
+          letterSpacing: '0.12em', textTransform: 'uppercase', whiteSpace: 'nowrap',
+        }}>
+          SuperSplat · WebGL
+        </span>
       </div>
 
       {/* ── Viewer ──────────────────────────────────────────────────────── */}
@@ -74,21 +89,23 @@ export default function TourPage({ params }: { params: Promise<{ id: string }> }
             <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <div style={{ textAlign: 'center' }}>
                 <div style={{
-                  width: 60, height: 60, margin: '0 auto 1.5rem',
-                  border: '3px solid rgba(108,99,255,0.3)',
-                  borderTop: '3px solid #6c63ff',
+                  width: 44, height: 44, margin: '0 auto 1.25rem',
+                  border: '1px solid rgba(255,255,255,0.15)',
+                  borderTopColor: 'rgba(255,255,255,0.75)',
                   borderRadius: '50%',
-                  animation: 'spin 1s linear infinite',
+                  animation: 'gauss-spin 0.9s linear infinite',
                 }} />
-                <p style={{ fontWeight: 600 }}>Preparing Tour…</p>
+                <p className="serif" style={{ color: 'rgba(255,255,255,0.75)', fontSize: '0.95rem', letterSpacing: '0.02em' }}>
+                  Opening the scan…
+                </p>
               </div>
             </div>
           )}
       </div>
 
       <style>{`
-        @keyframes pulse { 0%,100%{opacity:1;}50%{opacity:0.4;} }
-        @keyframes spin  { to { transform: rotate(360deg); } }
+        @keyframes gauss-pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+        @keyframes gauss-spin  { to { transform: rotate(360deg); } }
       `}</style>
     </div>
   );

@@ -1,68 +1,69 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
 
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
     <nav
       id="navbar"
       style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
-        background: 'rgba(10,10,15,0.85)',
-        backdropFilter: 'blur(24px)',
-        WebkitBackdropFilter: 'blur(24px)',
-        borderBottom: '1px solid rgba(255,255,255,0.07)',
+        background: 'rgba(247,244,238,0.92)',
+        backdropFilter: 'blur(14px)',
+        WebkitBackdropFilter: 'blur(14px)',
+        borderBottom: '1px solid var(--rule)',
       }}
     >
       <div style={{
         maxWidth: 1280, margin: '0 auto',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '1rem 2rem',
+        padding: '0.85rem 2rem',
+        gap: '1.5rem',
       }}>
-        {/* Logo */}
-        <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+        {/* Wordmark */}
+        <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
           <span style={{
-            width: 36, height: 36,
-            background: 'linear-gradient(135deg, #6c63ff, #c471ed)',
-            borderRadius: 10,
+            width: 30, height: 30,
+            background: 'var(--ink)',
+            color: 'var(--paper)',
+            borderRadius: 2,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontWeight: 800, fontSize: '1rem', color: 'white',
+            fontFamily: 'var(--serif)', fontWeight: 600, fontSize: '1.05rem',
           }}>G</span>
           <span style={{
-            fontFamily: "'Outfit', sans-serif",
-            fontWeight: 700, fontSize: '1.25rem', color: 'white', letterSpacing: '-0.02em',
-          }}>Gauss<span className="gradient-text">Realty</span></span>
+            fontFamily: 'var(--serif)',
+            fontWeight: 600, fontSize: '1.15rem', letterSpacing: '-0.01em',
+            color: 'var(--ink)',
+          }}>Gauss Realty</span>
         </Link>
 
-        {/* Desktop nav */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }} className="hidden md:flex">
+        {/* Section links */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '2.25rem' }} className="hidden md:flex">
           {[
-            { label: 'Properties', href: '/' },
-            { label: 'Virtual Tours', href: '/' },
-            { label: 'About', href: '/' },
+            { label: 'The listings', href: '/#listings' },
+            { label: 'How it works', href: '/#how' },
+            { label: 'For agents',   href: '/admin' },
           ].map((item) => (
-            <Link key={item.href + item.label} href={item.href} style={{
-              color: 'rgba(255,255,255,0.65)',
+            <Link key={item.label} href={item.href} style={{
+              color: 'var(--ink-soft)',
               textDecoration: 'none',
-              fontSize: '0.9rem',
-              fontWeight: 500,
-              transition: 'color 0.2s',
+              fontSize: '0.72rem',
+              fontWeight: 650,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              transition: 'color 0.15s',
+              borderBottom: '1px solid transparent',
+              paddingBottom: '0.15rem',
             }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = 'white')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.65)')}
+              onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--ink)'; e.currentTarget.style.borderColor = 'var(--rule-dark)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--ink-soft)'; e.currentTarget.style.borderColor = 'transparent'; }}
             >{item.label}</Link>
           ))}
         </div>
 
-        {/* CTA */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <Link href="/admin" className="btn-primary" style={{ textDecoration: 'none', fontSize: '0.875rem', padding: '0.6rem 1.25rem' }}>
-            <span>Agent Dashboard</span>
-          </Link>
-        </div>
+        <Link href="/admin" className="btn-primary" style={{ fontSize: '0.75rem', padding: '0.55rem 1.1rem' }}>
+          List a property
+        </Link>
       </div>
     </nav>
   );

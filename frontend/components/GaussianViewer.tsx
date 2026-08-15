@@ -64,7 +64,7 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
         position: 'relative',
         width: '100%',
         height: '100%',
-        background: '#08080f',
+        background: '#121110',
         overflow: 'hidden',
       }}
     >
@@ -99,73 +99,55 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'rgba(8,8,15,0.97)',
-            gap: '1.75rem',
+            background: '#121110',
+            gap: '1.5rem',
             zIndex: 10,
             pointerEvents: 'none',
           }}
         >
-          {/* Dual-ring spinner */}
-          <div style={{ position: 'relative', width: 72, height: 72 }}>
+          <div style={{ position: 'relative', width: 56, height: 56 }}>
             <div style={{
               position: 'absolute', inset: 0,
-              border: '2px solid rgba(108,99,255,0.15)',
-              borderTop: '2px solid #6c63ff',
+              border: '1px solid rgba(255,255,255,0.14)',
+              borderTopColor: 'rgba(255,255,255,0.85)',
               borderRadius: '50%',
-              animation: 'pc-spin 0.9s linear infinite',
+              animation: 'gv-spin 0.9s linear infinite',
             }} />
-            <div style={{
-              position: 'absolute', inset: 10,
-              border: '2px solid rgba(196,113,237,0.15)',
-              borderTop: '2px solid #c471ed',
-              borderRadius: '50%',
-              animation: 'pc-spin 1.4s linear infinite reverse',
-            }} />
-            <div style={{
-              position: 'absolute', inset: 0,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '1.4rem', color: 'rgba(255,255,255,0.6)',
-            }}>▶</div>
           </div>
 
           <div style={{ textAlign: 'center' }}>
-            <p style={{ fontWeight: 700, fontSize: '1.05rem', marginBottom: '0.35rem', letterSpacing: '-0.01em' }}>
-              Loading 3D Scene
+            <p className="serif" style={{
+              color: 'rgba(255,255,255,0.85)', fontSize: '1.05rem', marginBottom: '0.3rem',
+              letterSpacing: '0.01em',
+            }}>
+              {propertyTitle ?? 'Opening the scan'}
             </p>
-            <p style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.38)', letterSpacing: '0.02em' }}>
-              {propertyTitle ?? 'Virtual Tour'} &nbsp;·&nbsp; PlayCanvas SuperSplat
+            <p style={{
+              fontSize: '0.68rem', color: 'rgba(255,255,255,0.35)',
+              letterSpacing: '0.14em', textTransform: 'uppercase',
+            }}>
+              Reconstructing view
             </p>
           </div>
 
-          {/* Animated progress bar */}
+          {/* Thin progress line */}
           <div style={{
-            width: 220, height: 3,
-            background: 'rgba(255,255,255,0.06)',
-            borderRadius: 99, overflow: 'hidden',
+            width: 200, height: 1,
+            background: 'rgba(255,255,255,0.12)',
+            overflow: 'hidden',
           }}>
             <div style={{
-              width: '55%', height: '100%',
-              background: 'linear-gradient(90deg, #6c63ff, #c471ed, #ff6584)',
-              borderRadius: 99,
-              animation: 'pc-slide 1.6s ease-in-out infinite alternate',
+              width: '40%', height: '100%',
+              background: 'rgba(255,255,255,0.75)',
+              animation: 'gv-slide 1.5s ease-in-out infinite alternate',
             }} />
           </div>
 
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '0.45rem',
-            fontSize: '0.7rem', color: 'rgba(255,255,255,0.25)',
-            border: '1px solid rgba(255,255,255,0.07)',
-            borderRadius: 8, padding: '0.35rem 0.75rem',
-          }}>
-            <span style={{ fontSize: '0.85rem' }}>▶</span>
-            Powered by PlayCanvas SuperSplat
-          </div>
-
           <style>{`
-            @keyframes pc-spin  { to { transform: rotate(360deg); } }
-            @keyframes pc-slide {
-              from { transform: translateX(-100px); }
-              to   { transform: translateX(160px); }
+            @keyframes gv-spin  { to { transform: rotate(360deg); } }
+            @keyframes gv-slide {
+              from { transform: translateX(-60px); }
+              to   { transform: translateX(300px); }
             }
           `}</style>
         </div>
@@ -176,24 +158,23 @@ export default function GaussianViewer({ splatUrl, propertyTitle }: GaussianView
         <div style={{
           position: 'absolute', bottom: 24, left: '50%',
           transform: 'translateX(-50%)',
-          background: 'rgba(0,0,0,0.55)',
-          border: '1px solid rgba(255,255,255,0.09)',
-          backdropFilter: 'blur(14px)',
-          WebkitBackdropFilter: 'blur(14px)',
-          borderRadius: 12,
-          padding: '0.65rem 1.4rem',
-          fontSize: '0.78rem', color: 'rgba(255,255,255,0.65)',
-          display: 'flex', gap: '1.6rem',
-          pointerEvents: 'none', whiteSpace: 'nowrap',
-          animation: 'pc-fadeup 0.5s ease both',
+          background: 'rgba(18,17,16,0.8)',
+          border: '1px solid rgba(255,255,255,0.14)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderRadius: 2,
+          padding: '0.6rem 1.3rem',
+          fontSize: '0.75rem', color: 'rgba(255,255,255,0.6)',
+          letterSpacing: '0.02em',
+          whiteSpace: 'nowrap',
+          pointerEvents: 'none',
+          animation: 'gv-fadeup 0.5s ease both',
           zIndex: 5,
         }}>
-          <span>🖱 Drag to orbit</span>
-          <span>⚙️ Scroll to zoom</span>
-          <span>📱 Pinch on mobile</span>
+          Drag to look around&ensp;·&ensp;Scroll to zoom&ensp;·&ensp;Pinch on mobile
           <style>{`
-            @keyframes pc-fadeup {
-              from { opacity: 0; transform: translate(-50%, 12px); }
+            @keyframes gv-fadeup {
+              from { opacity: 0; transform: translate(-50%, 10px); }
               to   { opacity: 1; transform: translate(-50%, 0); }
             }
           `}</style>

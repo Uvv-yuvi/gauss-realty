@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 
 interface Step { label: string; done: boolean; }
 
@@ -48,8 +49,8 @@ export default function AdminPage() {
       const data = await res.json();
       setPropertyId(data.id);
       setStep(2);
-    } catch (err: any) {
-      setError(err.message || 'Failed to create property. Is the backend running?');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create property. Is the backend running?');
     } finally { setSubmitting(false); }
   };
 
@@ -75,7 +76,7 @@ export default function AdminPage() {
 
   const field = (key: keyof typeof property, label: string, type = 'text', placeholder = '') => (
     <div>
-      <label className="form-label">{label}</label>
+      <label className="form-label" htmlFor={`field-${key}`}>{label}</label>
       <input
         id={`field-${key}`}
         type={type}
@@ -89,292 +90,323 @@ export default function AdminPage() {
   );
 
   const steps: Step[] = [
-    { label: 'Property Info', done: step > 1 },
-    { label: 'Upload Splat',  done: step > 2 },
-    { label: 'Complete',      done: step > 3 },
+    { label: 'Property details', done: step > 1 },
+    { label: 'Upload the scan',  done: step > 2 },
+    { label: 'Done',             done: step > 3 },
   ];
 
   return (
-    <div style={{ paddingTop: 80, minHeight: '100vh', maxWidth: 820, margin: '0 auto', padding: '100px 2rem 4rem' }}>
+    <div style={{ minHeight: '100vh', padding: '100px 2rem 4rem' }}>
+      <div style={{ maxWidth: 820, margin: '0 auto' }}>
 
-      {/* Header */}
-      <div style={{ marginBottom: '2.5rem' }}>
-        <span className="tag" style={{ marginBottom: '1rem', display: 'inline-block' }}>Agent Dashboard</span>
-        <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(1.75rem, 3vw, 2.25rem)', fontWeight: 800, letterSpacing: '-0.02em' }}>
-          List a Property
-        </h1>
-        <p style={{ color: 'rgba(255,255,255,0.45)', marginTop: '0.5rem' }}>
-          Create a listing and upload a Gaussian Splat scene for an immersive virtual tour.
-        </p>
-      </div>
-
-      {/* Step indicator */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '3rem' }}>
-        {steps.map((s, i) => (
-          <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: i < steps.length - 1 ? 1 : undefined }}>
-            <div style={{
-              width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontWeight: 700, fontSize: '0.8rem',
-              background: s.done ? 'linear-gradient(135deg,#6c63ff,#c471ed)' : step === i + 1 ? 'rgba(108,99,255,0.2)' : 'rgba(255,255,255,0.05)',
-              border: step === i + 1 ? '2px solid #6c63ff' : '2px solid transparent',
-              color: s.done ? 'white' : step === i + 1 ? '#a8a3ff' : 'rgba(255,255,255,0.3)',
-            }}>
-              {s.done ? '✓' : i + 1}
-            </div>
-            <span style={{ fontSize: '0.85rem', color: step === i + 1 ? 'white' : 'rgba(255,255,255,0.35)', fontWeight: step === i + 1 ? 600 : 400 }}>
-              {s.label}
-            </span>
-            {i < steps.length - 1 && (
-              <div style={{ flex: 1, height: 1, background: s.done ? 'rgba(108,99,255,0.5)' : 'rgba(255,255,255,0.08)', marginLeft: '0.5rem' }} />
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* Error */}
-      {error && (
-        <div style={{
-          background: 'rgba(255,80,80,0.1)', border: '1px solid rgba(255,80,80,0.3)',
-          borderRadius: 12, padding: '1rem 1.25rem', marginBottom: '1.5rem',
-          fontSize: '0.875rem', color: '#ff8870',
-        }}>
-          ⚠️ {error}
+        {/* Header */}
+        <div style={{ marginBottom: '2.5rem' }}>
+          <span className="kicker" style={{ display: 'inline-block', marginBottom: '1rem' }}>For agents</span>
+          <h1 className="serif" style={{
+            fontSize: 'clamp(2rem, 4vw, 2.8rem)', fontWeight: 560,
+            letterSpacing: '-0.02em', lineHeight: 1.1, marginBottom: '0.9rem',
+          }}>
+            List a property
+          </h1>
+          <p className="lede" style={{ maxWidth: 520 }}>
+            Create the listing, then attach a Gaussian Splat scan of the interior so buyers
+            can walk it from a browser tab.
+          </p>
         </div>
-      )}
 
-      {/* ── Step 1: Property Form ─────────────────────────────────────── */}
-      {step === 1 && (
-        <form id="property-form" onSubmit={handlePropertySubmit}>
-          <div className="glass-card" style={{ borderRadius: '1.25rem', padding: '2rem' }}>
-            <h2 style={{ fontWeight: 700, marginBottom: '1.75rem', fontSize: '1.05rem' }}>Property Details</h2>
-            <div style={{ display: 'grid', gap: '1.25rem' }}>
-              {field('title',         'Property Title',         'text', 'e.g. Skyline Penthouse')}
-              {field('description',   'Description',            'text', 'Describe the property...')}
-              {field('address',       'Address',                'text', '123 Main St')}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                {field('city',  'City',  'text', 'San Francisco')}
-                {field('state', 'State', 'text', 'CA')}
-              </div>
-              {field('price', 'Asking Price (USD)', 'number', '4850000')}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
-                {field('bedrooms',   'Bedrooms',    'number', '3')}
-                {field('bathrooms',  'Bathrooms',   'number', '2.5')}
-                {field('area_sqft',  'Area (sqft)', 'number', '2500')}
-              </div>
+        {/* Step indicator */}
+        <div className="steps-track">
+          {steps.map((s, i) => (
+            <div key={s.label} style={{
+              flex: 1, display: 'flex', alignItems: 'center', gap: '1.1rem',
+              padding: '0.9rem 1.25rem 0.9rem 0',
+              borderTop: '2px solid transparent',
+              borderBottom: '2px solid transparent',
+              ...(step === i + 1 ? { borderTopColor: 'var(--ink)' } : {}),
+            }}>
+              <span className="serif" style={{
+                fontSize: '1.3rem', fontWeight: 600, lineHeight: 1,
+                color: s.done ? 'var(--green)' : step === i + 1 ? 'var(--ink)' : 'var(--ink-faint)',
+              }}>
+                {s.done ? '✓' : `0${i + 1}`}
+              </span>
+              <span style={{
+                fontSize: '0.78rem', fontWeight: 600, letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                color: step === i + 1 ? 'var(--ink)' : s.done ? 'var(--ink-soft)' : 'var(--ink-faint)',
+              }}>
+                {s.label}
+              </span>
+              {i < steps.length - 1 && (
+                <span className="step-connector" style={{
+                  flex: 1, height: 1, marginTop: 4,
+                  background: s.done ? 'var(--green)' : 'var(--rule-dark)',
+                }} />
+              )}
+            </div>
+          ))}
+        </div>
 
-              {/* Thumbnail Image Picker (Upload vs URL) */}
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                  <label className="form-label" style={{ marginBottom: 0 }}>Property Thumbnail</label>
-                  <div style={{ display: 'flex', gap: '0.5rem', background: 'rgba(255,255,255,0.05)', padding: '2px', borderRadius: 8 }}>
-                    <button
-                      type="button"
-                      onClick={() => setThumbMode('upload')}
-                      style={{
-                        padding: '4px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, border: 'none', cursor: 'pointer',
-                        background: thumbMode === 'upload' ? '#6c63ff' : 'transparent',
-                        color: thumbMode === 'upload' ? '#fff' : 'rgba(255,255,255,0.5)',
-                        transition: 'all 0.2s',
-                      }}
-                    >
-                      📁 Upload File
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setThumbMode('url')}
-                      style={{
-                        padding: '4px 10px', borderRadius: 6, fontSize: '0.75rem', fontWeight: 600, border: 'none', cursor: 'pointer',
-                        background: thumbMode === 'url' ? '#6c63ff' : 'transparent',
-                        color: thumbMode === 'url' ? '#fff' : 'rgba(255,255,255,0.5)',
-                        transition: 'all 0.2s',
-                      }}
-                    >
-                      🔗 Paste URL
-                    </button>
-                  </div>
+        {/* Error */}
+        {error && (
+          <div style={{
+            border: '1px solid rgba(180,80,46,0.5)',
+            borderLeft: '3px solid var(--terra)',
+            background: 'var(--terra-soft)',
+            borderRadius: 2,
+            padding: '0.9rem 1.2rem', marginBottom: '1.75rem',
+            fontSize: '0.86rem', color: 'var(--terra)',
+          }}>
+            {error}
+          </div>
+        )}
+
+        {/* ── Step 1: Property form ─────────────────────────────────────── */}
+        {step === 1 && (
+          <form id="property-form" onSubmit={handlePropertySubmit}>
+            <div className="panel" style={{ padding: '2.5rem 2.25rem' }}>
+              <h2 className="serif" style={{ fontWeight: 600, fontSize: '1.2rem', marginBottom: '2rem', letterSpacing: '-0.01em' }}>
+                Property details
+              </h2>
+              <div style={{ display: 'grid', gap: '1.6rem' }}>
+                {field('title',         'Property title',         'text', 'e.g. Skyline Penthouse')}
+                {field('description',   'Description',            'text', 'What should buyers know about it?')}
+                {field('address',       'Address',                'text', '123 Main St')}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                  {field('city',  'City',  'text', 'San Francisco')}
+                  {field('state', 'State', 'text', 'CA')}
+                </div>
+                {field('price', 'Asking price (USD)', 'number', '4850000')}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.5rem' }}>
+                  {field('bedrooms',   'Bedrooms',    'number', '3')}
+                  {field('bathrooms',  'Bathrooms',   'number', '2.5')}
+                  {field('area_sqft',  'Area (sqft)', 'number', '2500')}
                 </div>
 
-                {thumbMode === 'upload' ? (
-                  <div
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setThumbnailFile(f); }}
-                    onClick={() => document.getElementById('thumb-input')?.click()}
-                    style={{
-                      border: `2px dashed ${thumbnailFile ? '#6c63ff' : 'rgba(255,255,255,0.15)'}`,
-                      borderRadius: '0.75rem', padding: '1.25rem', textAlign: 'center',
-                      background: thumbnailFile ? 'rgba(108,99,255,0.08)' : 'rgba(255,255,255,0.02)',
-                      cursor: 'pointer', transition: 'all 0.2s',
-                    }}
-                  >
-                    <input
-                      id="thumb-input"
-                      type="file"
-                      accept="image/*"
-                      style={{ display: 'none' }}
-                      onChange={(e) => { const f = e.target.files?.[0]; if (f) setThumbnailFile(f); }}
-                    />
-                    {thumbnailFile ? (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', justifyContent: 'center' }}>
-                        <img
-                          src={URL.createObjectURL(thumbnailFile)}
-                          alt="preview"
-                          style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 8, border: '1px solid rgba(255,255,255,0.2)' }}
-                        />
-                        <div style={{ textAlign: 'left' }}>
-                          <div style={{ fontWeight: 600, fontSize: '0.9rem', color: '#fff' }}>{thumbnailFile.name}</div>
-                          <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)' }}>
-                            {(thumbnailFile.size / 1024).toFixed(1)} KB · Click to replace
+                {/* Thumbnail image picker (upload vs URL) */}
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '0.6rem' }}>
+                    <label className="form-label" style={{ marginBottom: 0 }}>Property thumbnail</label>
+                    <div style={{ display: 'flex', gap: '1.25rem', borderBottom: '1px solid var(--rule-dark)' }}>
+                      {(['upload', 'url'] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setThumbMode(mode)}
+                          style={{
+                            padding: '0.35rem 0',
+                            fontSize: '0.72rem', fontWeight: 650, letterSpacing: '0.08em', textTransform: 'uppercase',
+                            border: 'none', background: 'none', cursor: 'pointer',
+                            borderBottom: `2px solid ${thumbMode === mode ? 'var(--ink)' : 'transparent'}`,
+                            color: thumbMode === mode ? 'var(--ink)' : 'var(--ink-faint)',
+                            transition: 'color 0.15s, border-color 0.15s',
+                            marginBottom: '-1px',
+                          }}
+                        >
+                          {mode === 'upload' ? 'Upload file' : 'Paste URL'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {thumbMode === 'upload' ? (
+                    <div
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setThumbnailFile(f); }}
+                      onClick={() => document.getElementById('thumb-input')?.click()}
+                      style={{
+                        border: `1px dashed ${thumbnailFile ? 'var(--green)' : 'var(--rule-dark)'}`,
+                        borderRadius: 2,
+                        padding: '1.4rem 1.25rem', textAlign: 'center',
+                        background: thumbnailFile ? 'rgba(47,74,60,0.04)' : 'transparent',
+                        cursor: 'pointer', transition: 'all 0.2s',
+                      }}
+                    >
+                      <input
+                        id="thumb-input"
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={(e) => { const f = e.target.files?.[0]; if (f) setThumbnailFile(f); }}
+                      />
+                      {thumbnailFile ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '1.1rem', justifyContent: 'center' }}>
+                          <img
+                            src={URL.createObjectURL(thumbnailFile)}
+                            alt="preview"
+                            style={{ width: 54, height: 54, objectFit: 'cover', borderRadius: 2, border: '1px solid var(--rule)' }}
+                          />
+                          <div style={{ textAlign: 'left' }}>
+                            <div style={{ fontWeight: 650, fontSize: '0.9rem' }}>{thumbnailFile.name}</div>
+                            <div style={{ fontSize: '0.75rem', color: 'var(--ink-faint)' }}>
+                              {(thumbnailFile.size / 1024).toFixed(1)} KB · click to replace
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ) : (
-                      <div style={{ padding: '0.5rem 0' }}>
-                        <div style={{ fontSize: '1.5rem', marginBottom: '0.35rem' }}>🖼️</div>
-                        <div style={{ fontWeight: 600, fontSize: '0.875rem', color: '#fff' }}>Click or drag & drop thumbnail image</div>
-                        <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', marginTop: '0.2rem' }}>Supports JPG, PNG, WEBP, GIF (Max 20 MB)</div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <input
-                    id="field-thumbnail_url"
-                    type="url"
-                    placeholder="https://images.unsplash.com/photo-..."
-                    value={property.thumbnail_url}
-                    onChange={(e) => setProperty((p) => ({ ...p, thumbnail_url: e.target.value }))}
-                    className="form-input"
-                    required={thumbMode === 'url'}
-                  />
-                )}
+                      ) : (
+                        <div style={{ padding: '0.4rem 0' }}>
+                          <div style={{ fontWeight: 650, fontSize: '0.9rem' }}>Click or drag a thumbnail image here</div>
+                          <div style={{ fontSize: '0.74rem', color: 'var(--ink-faint)', marginTop: '0.25rem' }}>
+                            JPG, PNG, WEBP, GIF — up to 20 MB
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <input
+                      id="field-thumbnail_url"
+                      type="url"
+                      placeholder="https://images.unsplash.com/photo-..."
+                      value={property.thumbnail_url}
+                      onChange={(e) => setProperty((p) => ({ ...p, thumbnail_url: e.target.value }))}
+                      className="form-input"
+                      required={thumbMode === 'url'}
+                    />
+                  )}
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                  {field('agent_name',  'Agent name',  'text', 'Your name')}
+                  {field('agent_email', 'Agent email', 'email', 'agent@example.com')}
+                </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                {field('agent_name',  'Agent Name',  'text', 'Your Name')}
-                {field('agent_email', 'Agent Email', 'email', 'agent@example.com')}
+
+              <div style={{ marginTop: '2.25rem', display: 'flex', justifyContent: 'flex-end' }}>
+                <button type="submit" className="btn-primary" disabled={submitting} id="btn-create-property">
+                  {submitting ? 'Saving…' : 'Create the listing →'}
+                </button>
               </div>
             </div>
+          </form>
+        )}
 
-            <div style={{ marginTop: '2rem', display: 'flex', justifyContent: 'flex-end' }}>
-              <button type="submit" className="btn-primary" disabled={submitting} id="btn-create-property">
-                <span>{submitting ? 'Saving…' : 'Create Property →'}</span>
+        {/* ── Step 2: Upload scan ───────────────────────────────────────── */}
+        {step === 2 && (
+          <div className="panel" style={{ padding: '2.5rem 2.25rem' }}>
+            <h2 className="serif" style={{ fontWeight: 600, fontSize: '1.2rem', marginBottom: '0.5rem', letterSpacing: '-0.01em' }}>
+              Upload the scan
+            </h2>
+            <p className="lede" style={{ fontSize: '0.85rem', marginBottom: '2rem' }}>
+              A <code style={{ background: 'var(--paper-deep)', border: '1px solid var(--rule)', padding: '0.1rem 0.4rem', borderRadius: 2, fontSize: '0.8rem' }}>.splat</code> or{' '}
+              <code style={{ background: 'var(--paper-deep)', border: '1px solid var(--rule)', padding: '0.1rem 0.4rem', borderRadius: 2, fontSize: '0.8rem' }}>.ply</code>{' '}
+              file exported from Luma AI, Postshot, or any Gaussian Splatting tool.
+            </p>
+
+            {/* Drop zone */}
+            <div
+              id="splat-dropzone"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setSplatFile(f); }}
+              style={{
+                border: `1px dashed ${splatFile ? 'var(--green)' : 'var(--rule-dark)'}`,
+                borderRadius: 2,
+                padding: '3.5rem 2rem',
+                textAlign: 'center',
+                background: splatFile ? 'rgba(47,74,60,0.04)' : 'transparent',
+                transition: 'all 0.2s',
+                cursor: 'pointer',
+                marginBottom: '1.75rem',
+              }}
+              onClick={() => document.getElementById('splat-input')?.click()}
+            >
+              <input
+                id="splat-input"
+                type="file"
+                accept=".splat,.ply,.compressed"
+                style={{ display: 'none' }}
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) setSplatFile(f); }}
+              />
+              {splatFile ? (
+                <>
+                  <div className="serif" style={{ fontWeight: 600, fontSize: '1.15rem', marginBottom: '0.3rem' }}>
+                    {splatFile.name}
+                  </div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--ink-faint)' }}>
+                    {(splatFile.size / 1024 / 1024).toFixed(2)} MB · click to replace
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div style={{ fontWeight: 650, fontSize: '0.95rem', marginBottom: '0.5rem' }}>
+                    Drag a .splat or .ply file here
+                  </div>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--ink-faint)' }}>
+                    or click to browse · up to 500 MB
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Upload progress */}
+            {submitting && (
+              <div style={{ marginBottom: '1.75rem' }}>
+                <div style={{
+                  display: 'flex', justifyContent: 'space-between',
+                  fontSize: '0.76rem', color: 'var(--ink-soft)',
+                  letterSpacing: '0.04em', marginBottom: '0.5rem',
+                }}>
+                  <span>
+                    Uploading to {process.env.NEXT_PUBLIC_API_URL?.includes('localhost') ? 'local storage' : 'AWS S3'}
+                  </span>
+                  <span style={{ fontVariantNumeric: 'tabular-nums' }}>{uploadPct}%</span>
+                </div>
+                <div style={{ height: 2, background: 'var(--rule)', overflow: 'hidden' }}>
+                  <div style={{
+                    height: '100%', width: `${uploadPct}%`,
+                    background: 'var(--ink)',
+                    transition: 'width 0.25s ease',
+                  }} />
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+              <button className="btn-ghost" onClick={() => setStep(3)} id="btn-skip-upload">
+                Skip for now
+              </button>
+              <button
+                className="btn-primary"
+                onClick={handleUpload}
+                disabled={!splatFile || submitting}
+                id="btn-upload-splat"
+              >
+                {submitting ? `Uploading… ${uploadPct}%` : 'Upload & publish'}
               </button>
             </div>
           </div>
-        </form>
-      )}
+        )}
 
-      {/* ── Step 2: Upload Splat ────────────────────────────────────────── */}
-      {step === 2 && (
-        <div className="glass-card" style={{ borderRadius: '1.25rem', padding: '2rem' }}>
-          <h2 style={{ fontWeight: 700, marginBottom: '0.5rem', fontSize: '1.05rem' }}>Upload Gaussian Splat</h2>
-          <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.45)', marginBottom: '2rem' }}>
-            Upload a <code style={{ background: 'rgba(108,99,255,0.15)', padding: '0.1rem 0.4rem', borderRadius: 4 }}>.splat</code> or{' '}
-            <code style={{ background: 'rgba(108,99,255,0.15)', padding: '0.1rem 0.4rem', borderRadius: 4 }}>.ply</code> file exported from 3D Gaussian Splatting tools (Luma AI, Postshot, Gaussian Splatting CUDA, etc.)
-          </p>
-
-          {/* Drop zone */}
-          <div
-            id="splat-dropzone"
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) setSplatFile(f); }}
-            style={{
-              border: `2px dashed ${splatFile ? '#6c63ff' : 'rgba(255,255,255,0.15)'}`,
-              borderRadius: '1rem',
-              padding: '3rem 2rem',
-              textAlign: 'center',
-              background: splatFile ? 'rgba(108,99,255,0.07)' : 'transparent',
-              transition: 'all 0.3s',
-              cursor: 'pointer',
-              marginBottom: '1.5rem',
-            }}
-            onClick={() => document.getElementById('splat-input')?.click()}
-          >
-            <input
-              id="splat-input"
-              type="file"
-              accept=".splat,.ply,.compressed"
-              style={{ display: 'none' }}
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) setSplatFile(f); }}
-            />
-            {splatFile ? (
-              <>
-                <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>✅</div>
-                <div style={{ fontWeight: 700 }}>{splatFile.name}</div>
-                <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', marginTop: '0.35rem' }}>
-                  {(splatFile.size / 1024 / 1024).toFixed(2)} MB
-                </div>
-              </>
-            ) : (
-              <>
-                <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>📁</div>
-                <div style={{ fontWeight: 600, marginBottom: '0.5rem' }}>Drag & drop your .splat file here</div>
-                <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.35)' }}>or click to browse · Max 500 MB</div>
-              </>
-            )}
-          </div>
-
-          {/* Upload progress */}
-          {submitting && (
-            <div style={{ marginBottom: '1.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)', marginBottom: '0.5rem' }}>
-                <span>Uploading to {process.env.NEXT_PUBLIC_API_URL?.includes('localhost') ? 'local storage' : 'AWS S3'}…</span>
-                <span>{uploadPct}%</span>
-              </div>
-              <div style={{ height: 6, background: 'rgba(255,255,255,0.08)', borderRadius: 999, overflow: 'hidden' }}>
-                <div style={{
-                  height: '100%', width: `${uploadPct}%`,
-                  background: 'linear-gradient(90deg, #6c63ff, #c471ed)',
-                  transition: 'width 0.3s',
-                  borderRadius: 999,
-                }} />
-              </div>
+        {/* ── Step 3: Done ───────────────────────────────────────────────── */}
+        {step === 3 && (
+          <div className="panel" style={{ padding: '4rem 2.5rem', textAlign: 'center' }}>
+            <div style={{
+              width: 44, height: 44, margin: '0 auto 1.75rem',
+              border: '1px solid var(--green)',
+              borderRadius: '50%',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: 'var(--green)',
+            }}>
+              <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M2.5 8.5 6 12 13.5 4" />
+              </svg>
             </div>
-          )}
-
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'space-between' }}>
-            <button className="btn-ghost" onClick={() => setStep(3)} id="btn-skip-upload">
-              Skip (no splat yet)
-            </button>
-            <button
-              className="btn-primary"
-              onClick={handleUpload}
-              disabled={!splatFile || submitting}
-              id="btn-upload-splat"
-            >
-              <span>{submitting ? `Uploading… ${uploadPct}%` : '⬆ Upload & Publish'}</span>
-            </button>
+            <h2 className="serif" style={{ fontWeight: 600, fontSize: '2rem', letterSpacing: '-0.02em', marginBottom: '1rem' }}>
+              Listed.
+            </h2>
+            <p className="lede" style={{ fontSize: '0.9rem', maxWidth: 460, margin: '0 auto 2.25rem' }}>
+              {success
+                ? 'The property and its 3D scan are live. Buyers can walk the interior from a browser tab right now.'
+                : 'The property is live. Attach a scan anytime and the 3D tour will switch on automatically.'}
+            </p>
+            <div style={{ display: 'flex', gap: '0.9rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <Link href="/" className="btn-primary">View all listings</Link>
+              {propertyId && (
+                <Link href={`/property/${propertyId}`} className="btn-ghost">This listing</Link>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-
-      {/* ── Step 3: Success ─────────────────────────────────────────────── */}
-      {step === 3 && (
-        <div className="glass-card" style={{
-          borderRadius: '1.25rem', padding: '3rem 2rem', textAlign: 'center',
-          background: 'linear-gradient(135deg, rgba(108,99,255,0.1), rgba(196,113,237,0.08))',
-          border: '1px solid rgba(108,99,255,0.25)',
-        }}>
-          <div style={{ fontSize: '4rem', marginBottom: '1.5rem' }}>🎉</div>
-          <h2 style={{ fontFamily: "'Outfit', sans-serif", fontWeight: 800, fontSize: '1.75rem', marginBottom: '1rem' }}>
-            Property Listed!
-          </h2>
-          <p style={{ color: 'rgba(255,255,255,0.55)', marginBottom: '2rem', lineHeight: 1.6 }}>
-            {success
-              ? 'Your property and 3D tour have been published. Buyers can now take an immersive Gaussian Splat walkthrough.'
-              : 'Your property has been listed. You can upload a Gaussian Splat file later to enable the 3D tour.'}
-          </p>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a href="/" className="btn-primary" style={{ textDecoration: 'none' }}>
-              <span>View All Listings</span>
-            </a>
-            {propertyId && (
-              <a href={`/property/${propertyId}`} className="btn-ghost" style={{ textDecoration: 'none' }}>
-                View This Listing
-              </a>
-            )}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

@@ -32,127 +32,152 @@ export default async function PropertyPage({ params }: { params: Promise<{ id: s
   const hasTour = property.tour_status === 'ready';
 
   return (
-    <div style={{ paddingTop: 80, minHeight: '100vh' }}>
+    <div style={{ paddingTop: 76, minHeight: '100vh' }}>
 
-      {/* ── Hero Image ─────────────────────────────────────────────────────── */}
-      <div style={{ position: 'relative', height: '55vh', overflow: 'hidden' }}>
-        <img
-          src={property.thumbnail_url}
-          alt={property.title}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-        />
+      {/* ── Back link ─────────────────────────────────────────────────────── */}
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '1.75rem 2rem 0' }}>
+        <Link href="/#listings" className="link-arrow" style={{ fontSize: '0.78rem' }}>
+          ← The inventory
+        </Link>
+      </div>
+
+      {/* ── Photograph ────────────────────────────────────────────────────── */}
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '1.5rem 2rem 0' }}>
+        <div style={{ position: 'relative', overflow: 'hidden', background: 'var(--paper-deep)' }}>
+          <img
+            src={property.thumbnail_url}
+            alt={property.title}
+            style={{ width: '100%', display: 'block', maxHeight: '62vh', objectFit: 'cover' }}
+          />
+          {hasTour && (
+            <span className="tag tour" style={{ position: 'absolute', top: 14, right: 14, background: 'rgba(247,244,238,0.92)' }}>
+              <span className="dot" /> 3D tour available
+            </span>
+          )}
+        </div>
+
+        {/* Caption bar */}
         <div style={{
-          position: 'absolute', inset: 0,
-          background: 'linear-gradient(to bottom, rgba(10,10,15,0.3) 0%, rgba(10,10,15,0.95) 100%)',
-        }} />
-
-        {/* Back button */}
-        <Link href="/" style={{
-          position: 'absolute', top: 24, left: 24,
-          background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(12px)',
-          border: '1px solid rgba(255,255,255,0.1)',
-          borderRadius: 10, padding: '0.5rem 1rem',
-          color: 'white', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 500,
-          display: 'flex', alignItems: 'center', gap: '0.5rem',
-        }}>← Back</Link>
-
-        {/* Price & location on image */}
-        <div style={{ position: 'absolute', bottom: 36, left: '50%', transform: 'translateX(-50%)', textAlign: 'center' }}>
-          <div style={{ fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(2rem, 5vw, 3.5rem)', fontWeight: 800 }}>
+          display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
+          gap: '1.5rem', flexWrap: 'wrap',
+          padding: '1.1rem 0.1rem',
+          borderBottom: '1px solid var(--rule)',
+        }}>
+          <span style={{ fontSize: '0.85rem', color: 'var(--ink-soft)' }}>
+            {property.address}, {property.city}, {property.state}
+          </span>
+          <span className="serif" style={{ fontSize: '1.7rem', fontWeight: 600, letterSpacing: '-0.01em' }}>
             ${Number(property.price).toLocaleString()}
-          </div>
-          <div style={{ color: 'rgba(255,255,255,0.65)', fontSize: '1rem' }}>
-            📍 {property.address}, {property.city}, {property.state}
-          </div>
+          </span>
         </div>
       </div>
 
-      {/* ── Details ────────────────────────────────────────────────────────── */}
-      <div className="property-detail-grid">
+      {/* ── Details ───────────────────────────────────────────────────────── */}
+      <div className="property-detail-grid" style={{ paddingTop: '3rem' }}>
 
         {/* Left column */}
         <div>
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '1.5rem', gap: '1rem', flexWrap: 'wrap' }}>
-            <h1 style={{ fontFamily: "'Outfit', sans-serif", fontSize: 'clamp(1.75rem, 3vw, 2.25rem)', fontWeight: 800, lineHeight: 1.2 }}>
-              {property.title}
-            </h1>
-            {hasTour && <span className="tag" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>✦ 3D Tour Available</span>}
-          </div>
+          <h1 className="serif" style={{
+            fontSize: 'clamp(2rem, 4vw, 3rem)',
+            fontWeight: 560, letterSpacing: '-0.02em', lineHeight: 1.08,
+            marginBottom: '1.5rem',
+          }}>
+            {property.title}
+          </h1>
 
-          {/* Stats */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem', marginBottom: '2.5rem' }}>
+          {/* Specs — ruled row */}
+          <div style={{
+            display: 'flex',
+            borderTop: '1px solid var(--rule)',
+            borderBottom: '1px solid var(--rule)',
+            marginBottom: '2.75rem',
+          }}>
             {[
-              { icon: '🛏', label: 'Bedrooms', value: property.bedrooms },
-              { icon: '🚿', label: 'Bathrooms', value: property.bathrooms },
-              { icon: '📐', label: 'Area', value: `${Number(property.area_sqft).toLocaleString()} ft²` },
-            ].map((s) => (
-              <div key={s.label} className="glass-card" style={{ borderRadius: 12, padding: '1rem 1.5rem', textAlign: 'center', minWidth: 100 }}>
-                <div style={{ fontSize: '1.5rem', marginBottom: '0.35rem' }}>{s.icon}</div>
-                <div style={{ fontWeight: 700, fontSize: '1.15rem' }}>{s.value}</div>
-                <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)', marginTop: '0.2rem' }}>{s.label}</div>
+              { label: 'Bedrooms', value: property.bedrooms },
+              { label: 'Bathrooms', value: property.bathrooms },
+              { label: 'Area', value: `${Number(property.area_sqft).toLocaleString()} ft²` },
+            ].map((s, i) => (
+              <div key={s.label} style={{
+                flex: 1, padding: '1.4rem 1.25rem 1.4rem 0',
+                borderLeft: i > 0 ? '1px solid var(--rule)' : 'none',
+                paddingLeft: i > 0 ? '1.25rem' : 0,
+              }}>
+                <div className="serif" style={{ fontSize: '1.5rem', fontWeight: 600, lineHeight: 1.1 }}>{s.value}</div>
+                <div style={{ fontSize: '0.68rem', color: 'var(--ink-faint)', letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: '0.3rem' }}>{s.label}</div>
               </div>
             ))}
           </div>
 
           {/* Description */}
-          <div className="glass-card" style={{ borderRadius: '1.25rem', padding: '2rem' }}>
-            <h2 style={{ fontWeight: 700, marginBottom: '1rem', fontSize: '1.05rem' }}>About This Property</h2>
-            <p style={{ color: 'rgba(255,255,255,0.65)', lineHeight: 1.8, fontSize: '0.95rem' }}>{property.description}</p>
-          </div>
+          <span className="kicker" style={{ display: 'inline-block', marginBottom: '0.9rem' }}>The property</span>
+          <p className="serif" style={{
+            fontSize: '1.12rem', lineHeight: 1.85, color: 'var(--ink-soft)', fontWeight: 420,
+          }}>
+            {property.description}
+          </p>
 
-          {/* Tour CTA */}
+          {/* Tour CTA band */}
           {hasTour && (
-            <div className="glass-card" style={{
-              borderRadius: '1.25rem', padding: '2rem', marginTop: '1.5rem',
-              background: 'linear-gradient(135deg, rgba(108,99,255,0.12), rgba(196,113,237,0.08))',
-              border: '1px solid rgba(108,99,255,0.25)',
+            <div className="panel" style={{
+              marginTop: '2.75rem', padding: '1.9rem 2rem',
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              gap: '2rem', flexWrap: 'wrap',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ fontWeight: 700, marginBottom: '0.5rem' }}>🎮 Interactive 3D Tour Available</h3>
-                  <p style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)', lineHeight: 1.6 }}>
-                    Walk through this property in photorealistic 3D, rendered in your browser using Gaussian Splatting technology.
-                  </p>
-                </div>
-                <Link href={`/tour/${property.id}`} className="btn-primary" style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}>
-                  <span>▶ Start Tour</span>
-                </Link>
+              <div style={{ flex: 1, minWidth: 240 }}>
+                <h3 className="serif" style={{ fontWeight: 600, fontSize: '1.2rem', marginBottom: '0.35rem' }}>
+                  This home has a live 3D tour
+                </h3>
+                <p style={{ fontSize: '0.84rem', color: 'var(--ink-soft)', lineHeight: 1.65 }}>
+                  Walk the full interior in your browser — rendered in real time from a scan,
+                  exactly as it was photographed.
+                </p>
               </div>
+              <Link href={`/tour/${property.id}`} className="btn-primary">
+                Walk the tour
+              </Link>
             </div>
           )}
         </div>
 
-        {/* Right column — Agent card */}
+        {/* Right column — agent card */}
         <div>
-          <div className="glass-card" style={{ borderRadius: '1.25rem', padding: '2rem', position: 'sticky', top: 100 }}>
-            <h3 style={{ fontWeight: 700, marginBottom: '1.5rem', fontSize: '1rem', color: 'rgba(255,255,255,0.7)' }}>Listed by</h3>
+          <div className="panel" style={{ padding: '2rem 1.75rem', position: 'sticky', top: 96 }}>
+            <div style={{
+              fontSize: '0.68rem', fontWeight: 650, letterSpacing: '0.14em', textTransform: 'uppercase',
+              color: 'var(--ink-faint)', marginBottom: '1.4rem',
+            }}>
+              Listed by
+            </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.75rem' }}>
               <div style={{
-                width: 52, height: 52, borderRadius: '50%',
-                background: 'linear-gradient(135deg, #6c63ff, #c471ed)',
+                width: 52, height: 52, borderRadius: '50%', flexShrink: 0,
+                background: 'var(--ink)', color: 'var(--paper)',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontWeight: 700, fontSize: '1.2rem', flexShrink: 0,
+                fontFamily: 'var(--serif)', fontWeight: 600, fontSize: '1.3rem',
               }}>
                 {property.agent_name?.[0] || 'A'}
               </div>
               <div>
-                <div style={{ fontWeight: 700 }}>{property.agent_name}</div>
-                <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.45)' }}>{property.agent_email}</div>
+                <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{property.agent_name}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--ink-faint)' }}>{property.agent_email}</div>
               </div>
             </div>
 
-            <button className="btn-primary" style={{ width: '100%', marginBottom: '0.75rem' }}>
-              <span>📞 Contact Agent</span>
+            <button className="btn-primary" style={{ width: '100%', marginBottom: '0.65rem' }}>
+              Contact agent
             </button>
             <button className="btn-ghost" style={{ width: '100%' }}>
-              ❤️ Save Property
+              Save to shortlist
             </button>
 
-            <div style={{ marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid rgba(255,255,255,0.07)' }}>
-              <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.3)', textAlign: 'center' }}>
-                Listed on GaussRealty PoC Platform
-              </div>
+            <div style={{
+              marginTop: '1.5rem', paddingTop: '1.25rem',
+              borderTop: '1px solid var(--rule)',
+              fontSize: '0.7rem', color: 'var(--ink-faint)', textAlign: 'center', lineHeight: 1.6,
+            }}>
+              Part of the Gauss Realty demo portfolio.
+              <br />Imagery is illustrative.
             </div>
           </div>
         </div>
