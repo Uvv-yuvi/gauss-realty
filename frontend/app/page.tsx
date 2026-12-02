@@ -181,7 +181,7 @@ export default async function HomePage() {
           </div>
 
           <div style={{ marginTop: '3rem' }}>
-            {steps.map((s, i) => (
+            {steps.map((s) => (
               <div key={s.num} className="step-row">
                 <div className="serif" style={{ fontSize: '2.6rem', fontWeight: 500, color: 'var(--ink-faint)', lineHeight: 1 }}>{s.num}</div>
                 <h3 className="serif" style={{ fontSize: '1.55rem', fontWeight: 560, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
@@ -248,7 +248,7 @@ export default async function HomePage() {
             Gauss Realty
           </div>
           <p style={{ fontSize: '0.8rem', color: 'var(--ink-faint)', marginBottom: '0.5rem' }}>
-            © 2025 Gauss Realty — a proof of concept.
+            © 2026 Gauss Realty — a proof of concept.
           </p>
           <p style={{ fontSize: '0.72rem', color: 'var(--ink-faint)' }}>
             Captured on a phone · rebuilt by a machine · walkable in a browser.

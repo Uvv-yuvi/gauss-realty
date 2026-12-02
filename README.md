@@ -1,27 +1,27 @@
-# 🏡 Gauss Realty — Immersive Real Estate Virtual Tour Platform
+# Gauss Realty — Immersive Real Estate Virtual Tour Platform
 
-A full-stack **Proof of Concept** demonstrating the integration of 3D Gaussian Splatting into
+A full-stack **Proof of Concept** demonstrating the integration of **3D Gaussian Splatting** into
 web-based real estate applications for photorealistic virtual tours.
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 14 (App Router, TypeScript) |
-| Backend  | Node.js + Express REST API |
+| Frontend | Next.js 16 (App Router, React 19, TypeScript) |
+| Backend | Node.js + Express REST API |
 | Database | PostgreSQL |
-| Storage  | AWS S3 (or local disk fallback) |
-| 3D Rendering | PlayCanvas Engine + WebGL |
-| 3D Format | Gaussian Splatting (.splat / .ply) |
+| Storage | AWS S3 (with local disk fallback) |
+| 3D Rendering | PlayCanvas SuperSplat Viewer + WebGL |
+| 3D Formats | Gaussian Splatting (`.splat`, `.ply`, `.compressed`) |
 
 ---
 
 ## Project Structure
 
-```
-d:/gauss/
+```text
+gauss/
 ├── backend/   → Node.js + Express API
-└── frontend/  → Next.js 14 app
+└── frontend/  → Next.js 16 web application
 ```
 
 ---
@@ -30,13 +30,13 @@ d:/gauss/
 
 ### 1. Backend
 
-```powershell
+```bash
 cd backend
-# Copy env
-copy .env.example .env
-# Edit .env with your PostgreSQL credentials (or use defaults)
 
-# Install deps (already done)
+# Copy environment template and configure PostgreSQL / optional S3 credentials
+cp .env.example .env
+
+# Install dependencies
 npm install
 
 # Set up PostgreSQL database
@@ -44,31 +44,39 @@ npm install
 # 2. Run schema: psql -U postgres -d gauss_realestate -f schema.sql
 # 3. Run seed data: psql -U postgres -d gauss_realestate -f seed.sql
 
-# Start server
+# Start development server
 npm run dev
 # → http://localhost:4000
 ```
 
 ### 2. Frontend
 
-```powershell
+```bash
 cd frontend
+
+# Optional: configure custom backend API URL (defaults to http://localhost:4000/api)
+cp .env.example .env.local
+
+# Install dependencies
+npm install
+
+# Start development server
 npm run dev
 # → http://localhost:3000
 ```
 
-> **No PostgreSQL?** The frontend has demo data built-in — it works without the backend!
+> **No PostgreSQL?** The frontend has built-in demo data for all 6 listings and automatically falls back to demo mode if the backend is unreachable.
 
 ---
 
 ## Key Features
 
-- 🏡 **Property Listings** — Browse premium properties with filters
-- 🎮 **3D Tour Viewer** — PlayCanvas + WebGL Gaussian Splat renderer
-- ⬆️ **Agent Dashboard** — Upload .splat files with drag & drop + progress bar
-- 🔗 **REST API** — Full CRUD for properties and virtual tours
-- 🗄️ **PostgreSQL** — Normalized schema with property, tour, and session tables
-- ☁️ **S3 or Local** — Auto-detects AWS credentials; falls back to local disk storage
+- **Property Listings** — Browse curated listings in an editorial folio layout
+- **3D Tour Viewer** — Interactive PlayCanvas SuperSplat WebGL walkthroughs (supports hosted SuperSplat scenes and uploaded `.ply` / `.splat` files)
+- **Agent Dashboard** — Multi-step listing creation with drag-and-drop thumbnail and `.splat` / `.ply` upload + progress bar
+- **REST API** — CRUD endpoints for properties and virtual tours
+- **PostgreSQL** — Normalized schema with `users`, `properties`, `virtual_tours`, and `tour_sessions` tables
+- **S3 or Local Storage** — Auto-detects AWS credentials; falls back to local `uploads/` directory in PoC mode
 
 ---
 
@@ -76,26 +84,29 @@ npm run dev
 
 | URL | Description |
 |---|---|
-| `/` | Home — property listings + tech showcase |
-| `/property/[id]` | Property detail page with agent card |
+| `/` | Home — property listings + process overview |
+| `/property/[id]` | Property detail page with specs and agent card |
 | `/tour/[id]` | Full-screen 3D Gaussian Splat viewer |
-| `/admin` | Agent dashboard — list a property & upload .splat |
+| `/admin` | Agent dashboard — create a listing & upload a thumbnail / `.splat` / `.ply` |
 
 ---
 
 ## API Endpoints
 
-```
+```text
 GET    /api/health               Health check
 GET    /api/properties           List all properties
 GET    /api/properties/:id       Get single property + tour data
 POST   /api/properties           Create property
 PUT    /api/properties/:id       Update property
 DELETE /api/properties/:id       Delete property
-POST   /api/upload               Upload .splat file (multipart/form-data)
+POST   /api/upload               Upload .splat / .ply file (multipart/form-data)
+POST   /api/upload/image         Upload property thumbnail image (multipart/form-data)
 GET    /api/upload/signed-url    Get S3 pre-signed URL (S3 mode only)
-GET    /uploads/:filename        Serve locally stored splat files
+GET    /uploads/:filename        Serve locally stored uploads
 ```
+
+> **Note:** This is a Proof of Concept — write and upload endpoints are unauthenticated for local demonstration. Add authentication and authorization middleware before deploying to a public environment.
 
 ---
 
@@ -107,16 +118,3 @@ properties    -- listings with price, location, specs
 virtual_tours -- one per property, stores splat_url + status
 tour_sessions -- analytics: duration, user agent, timestamps
 ```
-
----
-
-## Running Without PostgreSQL
-
-The frontend includes demo data for all 6 properties. It automatically falls back to demo mode
-if the backend is unreachable. The 3D tour demo loads a public Gaussian Splat scene.
-
----
-
-## Resume Keywords
-
-> Next.js · Node.js · PostgreSQL · AWS S3 / Object Storage · PlayCanvas Engine · WebGL · CORS Configuration · 3D Gaussian Splatting · REST API · TypeScript · Multer · Pre-signed URLs

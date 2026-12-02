@@ -2,6 +2,12 @@ const express = require('express');
 const { pool } = require('../db');
 const router = express.Router();
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isValidUuid(id) {
+  return UUID_REGEX.test(id);
+}
+
 // GET /api/properties — list all
 router.get('/', async (req, res, next) => {
   try {
@@ -17,6 +23,9 @@ router.get('/', async (req, res, next) => {
 
 // GET /api/properties/:id — single property
 router.get('/:id', async (req, res, next) => {
+  if (!isValidUuid(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid property ID format' });
+  }
   try {
     const { rows } = await pool.query(`
       SELECT p.*, vt.splat_url, vt.status AS tour_status, vt.id AS tour_id
@@ -34,7 +43,7 @@ router.get('/:id', async (req, res, next) => {
 router.post('/', async (req, res, next) => {
   const {
     title, description, address, city, state, price,
-    bedrooms, bathrooms, area_sqft, thumbnail_url, agent_name, agent_email
+    bedrooms = 0, bathrooms = 0, area_sqft = 0, thumbnail_url, agent_name, agent_email
   } = req.body;
 
   if (!title || typeof title !== 'string' || !title.trim()) {
@@ -46,13 +55,13 @@ router.post('/', async (req, res, next) => {
   if (price === undefined || isNaN(Number(price)) || Number(price) <= 0) {
     return res.status(400).json({ error: 'Validation Error: price is required and must be a positive number.' });
   }
-  if (bedrooms !== undefined && isNaN(Number(bedrooms))) {
+  if (isNaN(Number(bedrooms))) {
     return res.status(400).json({ error: 'Validation Error: bedrooms must be a number.' });
   }
-  if (bathrooms !== undefined && isNaN(Number(bathrooms))) {
+  if (isNaN(Number(bathrooms))) {
     return res.status(400).json({ error: 'Validation Error: bathrooms must be a number.' });
   }
-  if (area_sqft !== undefined && isNaN(Number(area_sqft))) {
+  if (isNaN(Number(area_sqft))) {
     return res.status(400).json({ error: 'Validation Error: area_sqft must be a number.' });
   }
 
@@ -70,11 +79,14 @@ router.post('/', async (req, res, next) => {
 
 // PUT /api/properties/:id — update
 router.put('/:id', async (req, res, next) => {
+  if (!isValidUuid(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid property ID format' });
+  }
   const fields = ['title','description','address','city','state','price','bedrooms','bathrooms','area_sqft','thumbnail_url'];
   const values = [];
   const sets   = [];
 
-  fields.forEach((f, i) => {
+  fields.forEach((f) => {
     if (req.body[f] !== undefined) {
       sets.push(`${f} = $${values.length + 1}`);
       values.push(req.body[f]);
@@ -96,8 +108,12 @@ router.put('/:id', async (req, res, next) => {
 
 // DELETE /api/properties/:id
 router.delete('/:id', async (req, res, next) => {
+  if (!isValidUuid(req.params.id)) {
+    return res.status(400).json({ error: 'Invalid property ID format' });
+  }
   try {
-    await pool.query('DELETE FROM properties WHERE id = $1', [req.params.id]);
+    const { rows } = await pool.query('DELETE FROM properties WHERE id = $1 RETURNING id', [req.params.id]);
+    if (!rows.length) return res.status(404).json({ error: 'Property not found' });
     res.json({ message: 'Deleted' });
   } catch (err) { next(err); }
 });

@@ -21,8 +21,12 @@ export default function TourPage({ params }: { params: Promise<{ id: string }> }
 
   useEffect(() => {
     if (demo) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/properties/${id}`)
-      .then((r) => r.json())
+    const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+    fetch(`${API}/properties/${id}`)
+      .then((r) => {
+        if (!r.ok) throw new Error('Property not found');
+        return r.json();
+      })
       .then((data) => { setProperty(data); setLoading(false); })
       .catch(() => { setLoading(false); });
   }, [id, demo]);
